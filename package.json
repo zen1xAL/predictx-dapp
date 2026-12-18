@@ -1,0 +1,67 @@
+{
+  "name": "predictx",
+  "private": true,
+  "version": "0.1.0",
+  "engines": {
+    "node": ">=22.13"
+  },
+  "scripts": {
+    "dev": "concurrently -k -n api,web \"npm run api\" \"next dev web --webpack\"",
+    "start": "concurrently -k -n api,web \"node --env-file-if-exists=.env dist/server/main.js\" \"next start web\"",
+    "api": "tsc -p server && node --env-file-if-exists=.env dist/server/main.js",
+    "build": "prisma generate && tsc -p server && next build web --webpack",
+    "typecheck": "tsc --noEmit -p server && tsc --noEmit -p web",
+    "lint": "eslint server shared web/app",
+    "test": "tsc -p server && node --test dist/server/*.test.js && npm run test:contract",
+    "test:contract": "forge test --root contracts",
+    "test:e2e": "playwright test",
+    "test:chain": "tsc -p server && forge build --root contracts && node --env-file-if-exists=.env e2e/chain.mjs",
+    "db:setup": "prisma db push",
+    "postinstall": "prisma generate"
+  },
+  "dependencies": {
+    "@fontsource-variable/ibm-plex-sans": "^5.3.1",
+    "@fontsource-variable/manrope": "^5.3.2",
+    "@nestjs/common": "^11.1.11",
+    "@nestjs/core": "^11.1.11",
+    "@nestjs/jwt": "^11.0.1",
+    "@nestjs/platform-express": "^11.1.11",
+    "@nestjs/platform-socket.io": "^11.1.11",
+    "@nestjs/throttler": "^6.4.0",
+    "@nestjs/websockets": "^11.1.11",
+    "@openzeppelin/contracts": "5.4.0",
+    "@prisma/client": "6.19.2",
+    "@tanstack/react-query": "^5.90.0",
+    "lucide-react": "^0.562.0",
+    "next": "^16.2.0",
+    "react": "^19.2.0",
+    "react-dom": "^19.2.0",
+    "reflect-metadata": "^0.2.2",
+    "rxjs": "^7.8.2",
+    "socket.io": "^4.8.1",
+    "socket.io-client": "^4.8.1",
+    "viem": "^2.43.0",
+    "wagmi": "2.19.5"
+  },
+  "devDependencies": {
+    "@eslint/js": "^9.39.0",
+    "@playwright/test": "^1.66.0",
+    "@tailwindcss/postcss": "^4.1.0",
+    "@types/node": "^24.0.0",
+    "@types/react": "^19.2.0",
+    "@types/react-dom": "^19.2.0",
+    "concurrently": "^9.2.1",
+    "eslint": "^9.39.0",
+    "postcss": "^8.5.8",
+    "prettier": "^3.10.2",
+    "prisma": "6.19.2",
+    "tailwindcss": "^4.1.0",
+    "typescript": "~5.9.3",
+    "typescript-eslint": "^8.52.0"
+  },
+  "optionalDependencies": {
+    "@foundry-rs/anvil-win32-amd64": "1.7.1",
+    "@foundry-rs/forge-linux-amd64": "1.7.1",
+    "@foundry-rs/forge-win32-amd64": "1.7.1"
+  }
+}

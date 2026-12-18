@@ -1,0 +1,76 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum Status {
+  PENDING
+  ACTIVE
+  LOCKED
+  RESOLVED
+  CANCELLED
+}
+
+enum Side {
+  UP
+  DOWN
+}
+
+model Market {
+  id       String  @id @default(uuid()) @db.Uuid
+  symbol   String  @unique
+  contract String  @unique
+  rounds   Round[]
+
+  @@map("markets")
+}
+
+model User {
+  id        String     @id @default(uuid()) @db.Uuid
+  address   String     @unique
+  positions Position[]
+
+  @@map("users")
+}
+
+model Round {
+  id              String     @id @default(uuid()) @db.Uuid
+  marketId        String     @map("market_id") @db.Uuid
+  market          Market     @relation(fields: [marketId], references: [id])
+  roundNumber     BigInt     @map("round_number")
+  contractRoundId BigInt     @unique @map("contract_round_id")
+  startTime       DateTime   @map("start_time")
+  lockTime        DateTime   @map("lock_time")
+  closeTime       DateTime   @map("close_time")
+  lockPrice       Decimal?   @map("lock_price") @db.Decimal(18, 8)
+  closePrice      Decimal?   @map("close_price") @db.Decimal(18, 8)
+  totalUp         Decimal    @default(0) @map("total_up") @db.Decimal(28, 18)
+  totalDown       Decimal    @default(0) @map("total_down") @db.Decimal(28, 18)
+  status          Status     @default(PENDING)
+  positions       Position[]
+
+  @@unique([marketId, roundNumber])
+  @@index([status, closeTime])
+  @@map("rounds")
+}
+
+model Position {
+  id          String   @id @default(uuid()) @db.Uuid
+  roundId     String   @map("round_id") @db.Uuid
+  round       Round    @relation(fields: [roundId], references: [id])
+  userId      String   @map("user_id") @db.Uuid
+  user        User     @relation(fields: [userId], references: [id])
+  side        Side
+  amount      Decimal  @db.Decimal(28, 18)
+  isClaimed   Boolean  @default(false) @map("is_claimed")
+  claimAmount Decimal? @map("claim_amount") @db.Decimal(28, 18)
+  txHash      String   @map("tx_hash") @db.VarChar(66)
+
+  @@unique([roundId, userId])
+  @@index([userId])
+  @@map("positions")
+}
